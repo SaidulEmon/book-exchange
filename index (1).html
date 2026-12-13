@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book Exchange</title>
+<meta name="claude:search" content="A demo website where students sell, swap or donate old textbooks. Visitors search and filter books, post a book, reveal the owner's contact and mark their own posts as taken. Looks like a small library shelf with coloured book spines.">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14302b;--muted:#53706a;--line:#c9d8d3;--main:#0f6b58;--on:#fff;--sell:#b4531f;--swap:#3553a8;--donate:#0f7a4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1c19;--card:#182a26;--ink:#e6f1ed;--muted:#9bb5ae;--line:#2d453f;--main:#57c2a6;--on:#08201a;--sell:#e8935f;--swap:#8fa8f0;--donate:#5fce99}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1c19;--card:#182a26;--ink:#e6f1ed;--muted:#9bb5ae;--line:#2d453f;--main:#57c2a6;--on:#08201a;--sell:#e8935f;--swap:#8fa8f0;--donate:#5fce99}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:16px}
+h1{font:700 2rem/1.15 Georgia,serif;margin:8px 0 4px}
+p{margin:0 0 8px}
+.muted{color:var(--muted)}
+input,select,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+button{cursor:pointer;width:auto}
+.primary{background:var(--main);color:var(--on);border-color:var(--main);font-weight:600}
+label{display:block;margin-bottom:10px}
+.bar{display:flex;gap:8px;margin:12px 0}
+.book,form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.book{border-left:12px solid var(--c);overflow-wrap:anywhere}
+.book h2{font:700 1.15rem Georgia,serif;margin:0}
+.tag{color:var(--c);font-weight:700}
+.book button{margin:6px 6px 0 0}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Book Exchange</h1>
+<p class="muted">Sell, swap or donate your old textbooks. Your contact will be visible to everyone.</p>
+<button class="primary" id="toggle">Post a book</button>
+
+<form id="form" hidden>
+<label>Book title<input name="title" required></label>
+<label>Course<input name="course" required placeholder="e.g. Software Engineering"></label>
+<label>Condition<select name="cond"><option>Like new</option><option>Good</option><option>Used</option></select></label>
+<label>Type<select name="type"><option>Sell</option><option>Swap</option><option>Donate</option></select></label>
+<label>Price in taka (only if selling)<input name="price" type="number" min="0"></label>
+<label>Your contact (phone or email)<input name="contact" required></label>
+<button class="primary">Publish book</button>
+</form>
+
+<div class="bar">
+<input id="search" placeholder="Search title or course" aria-label="Search title or course">
+<select id="filter" aria-label="Type" style="width:auto"><option value="">All</option><option>Sell</option><option>Swap</option><option>Donate</option></select>
+</div>
+<div id="list"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+// Paste your two Supabase values between the quotes
+const SUPABASE_URL = "PASTE_PROJECT_URL_HERE";
+const SUPABASE_KEY = "PASTE_PUBLISHABLE_KEY_HERE";
+
+const $=id=>document.getElementById(id);
+let db,books=[],mine={};
+try{mine=JSON.parse(localStorage.getItem("mine"))||{}}catch(e){}
+function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+function message(text){$("list").replaceChildren(el("p",text,"muted"))}
+
+async function load(){
+  const {data,error}=await db.from("books").select("id,title,course,cond,type,price,contact,taken").order("id",{ascending:false});
+  if(error)return message("Could not load books: "+error.message);
+  books=data;show();
+}
+function show(){
+  const q=$("search").value.toLowerCase(),t=$("filter").value;
+  const found=books.filter(b=>(b.title+" "+b.course).toLowerCase().includes(q)&&(!t||b.type===t));
+  $("list").replaceChildren(...found.map(b=>{
+    const d=el("div","","book");
+    d.style.setProperty("--c",`var(--${b.type.toLowerCase()})`);
+    const price=b.type==="Sell"?` for ৳${b.price||0}`:"";
+    const contact=el("button","Show contact");
+    contact.onclick=()=>contact.textContent=b.contact;
+    d.append(el("h2",b.title),el("p",`${b.course}, ${b.cond.toLowerCase()}`,"muted"),el("p",(b.taken?"Taken: ":"")+b.type+price,"tag"),contact);
+    if(mine[b.id]){
+      const m=el("button",b.taken?"Mark as available":"Mark as taken");
+      m.onclick=async()=>{
+        const {error}=await db.rpc("set_taken",{book_id:b.id,code:mine[b.id],value:!b.taken});
+        if(error)return message("Could not update: "+error.message);
+        load();
+      };
+      d.append(m);
+    }
+    return d;
+  }));
+  if(!found.length)message("No books found. Try another word, or post one.");
+}
+$("toggle").onclick=()=>$("form").hidden=!$("form").hidden;
+$("search").oninput=$("filter").onchange=show;
+$("form").onsubmit=async e=>{
+  e.preventDefault();
+  if(!db)return;
+  const book=Object.fromEntries(new FormData(e.target));
+  book.price=book.price||null;
+  book.secret=crypto.randomUUID();
+  const {data,error}=await db.from("books").insert(book).select("id").single();
+  if(error)return message("Could not publish: "+error.message);
+  mine[data.id]=book.secret;
+  try{localStorage.setItem("mine",JSON.stringify(mine))}catch(x){}
+  e.target.reset();e.target.hidden=true;load();
+};
+if(SUPABASE_URL.startsWith("https://")&&window.supabase){db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);load()}
+else message("Database not connected. Add your Supabase URL and key in index.html.");
+</script>
+</body>
+</html>
