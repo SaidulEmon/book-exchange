@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book Exchange</title>
+<style>
+:root{color-scheme:light;--bg:#f6f1e7;--card:#fffdf8;--ink:#1f2a24;--muted:#5f6b63;--line:#e0d8c8;--main:#0f5c4b;--on:#fff;--soft:#e4efe9;--sell:#b4531f;--swap:#3553a8;--donate:#0f7a4f;--shelf:#8a6a45}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121a17;--card:#1a2520;--ink:#ece8dc;--muted:#a3b0a8;--line:#2f3d36;--main:#5fcfae;--on:#0a1f19;--soft:#1f3029;--sell:#ee9a68;--swap:#93abf2;--donate:#62d49c;--shelf:#a78358}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121a17;--card:#1a2520;--ink:#ece8dc;--muted:#a3b0a8;--line:#2f3d36;--main:#5fcfae;--on:#0a1f19;--soft:#1f3029;--sell:#ee9a68;--swap:#93abf2;--donate:#62d49c;--shelf:#a78358}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+.wrap{max-width:980px;margin:auto;padding:0 16px}
+h1,h2,h3,.brand{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:var(--ink)}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+label{display:block;margin-bottom:12px;font-weight:600;font-size:.92rem}
+label input,label select{margin-top:5px;font-weight:400}
+.btn{padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.primary{background:var(--main);border-color:var(--main);color:var(--on)}
+.btn.big{padding:13px 22px;font-size:1.05rem}
+.btn.small{padding:6px 12px;font-size:.9rem}
+.btn.danger{color:var(--sell)}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0}
+.brand{font-size:1.35rem;font-weight:700;cursor:pointer;margin-right:auto;color:var(--main);background:none;border:0;padding:0}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+nav button.on{color:var(--main);background:var(--soft)}
+.who{display:flex;gap:8px;align-items:center;font-size:.92rem}
+
+/* hero */
+.hero{display:grid;gap:28px;padding:36px 0 28px;align-items:center}
+@media(min-width:760px){.hero{grid-template-columns:1.1fr .9fr;padding:56px 0 40px}}
+.hero h1{font-size:clamp(2.2rem,6vw,3.4rem);letter-spacing:-.02em}
+.hero h1 em{color:var(--main);font-style:italic}
+.hero p.lead{font-size:1.15rem;color:var(--muted);margin:14px 0 22px;max-width:34ch}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.shelf{display:flex;align-items:flex-end;gap:5px;height:210px;padding:0 14px;border-bottom:14px solid var(--shelf);border-radius:4px}
+.shelf span{flex:1;border-radius:4px 4px 0 0;background:var(--c);height:var(--h);position:relative;box-shadow:inset -4px 0 0 rgba(0,0,0,.12)}
+.shelf span::after{content:"";position:absolute;left:18%;right:18%;top:14%;height:3px;background:rgba(255,255,255,.55);box-shadow:0 8px 0 rgba(255,255,255,.35)}
+.shelf span:nth-child(1){--c:#0f5c4b;--h:70%}.shelf span:nth-child(2){--c:#b4531f;--h:92%}.shelf span:nth-child(3){--c:#3553a8;--h:78%}
+.shelf span:nth-child(4){--c:#c9a227;--h:100%}.shelf span:nth-child(5){--c:#7a3b69;--h:84%}.shelf span:nth-child(6){--c:#0f7a4f;--h:68%}
+.shelf span:nth-child(7){--c:#b23a48;--h:90%}.shelf span:nth-child(8){--c:#2f6f8f;--h:76%}.shelf span:nth-child(9){--c:#6b7f2a;--h:96%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 36px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat b{display:block;font:700 2rem Georgia,serif;color:var(--main)}
+.section-title{font-size:1.6rem;margin:0 0 6px}
+.steps{display:grid;gap:12px;margin:14px 0 36px}
+@media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--main);color:var(--on);font:700 1rem Georgia,serif;font-style:normal;margin-bottom:10px}
+.step h3{font-size:1.1rem;margin-bottom:4px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 30px;color:var(--muted);font-size:.9rem}
+
+/* books */
+.grid{display:grid;gap:12px;margin:14px 0}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.book{background:var(--card);border:1px solid var(--line);border-left:12px solid var(--c);border-radius:12px;padding:14px;overflow-wrap:anywhere}
+.book h3{font-size:1.1rem}
+.tag{color:var(--c);font-weight:700}
+.book .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.panel{max-width:460px;margin:28px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button{flex:1}
+.msg{padding:10px 12px;border-radius:10px;background:var(--soft);margin:10px 0}
+.bar{display:flex;gap:8px;margin:14px 0}
+.bar select{width:auto}
+.page{padding:22px 0}
+.page h2{font-size:1.8rem}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap top">
+  <button class="brand" data-go="home">📚 Book Exchange</button>
+  <nav>
+    <button data-go="home">Home</button>
+    <button data-go="browse">Browse</button>
+    <button data-go="post">Post a book</button>
+    <button data-go="mine" id="navMine" hidden>My books</button>
+  </nav>
+  <div class="who">
+    <span id="hello" class="muted" hidden></span>
+    <button class="btn small" id="btnLogin" data-go="auth">Log in</button>
+    <button class="btn small" id="btnOut" hidden>Log out</button>
+  </div>
+</div>
+</header>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section data-view="home">
+  <div class="hero">
+    <div>
+      <h1>Pass your textbooks on. <em>Find the ones you need.</em></h1>
+      <p class="lead">Students sell, swap or donate old textbooks to each other. Cheaper for you, useful for them.</p>
+      <div class="cta">
+        <button class="btn primary big" data-go="browse">Browse books</button>
+        <button class="btn big" data-go="post">Post a book</button>
+      </div>
+    </div>
+    <div class="shelf" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span class="muted">books listed</span></div>
+    <div class="stat"><b id="sFree">0</b><span class="muted">still available</span></div>
+    <div class="stat"><b id="sDonate">0</b><span class="muted">free to take</span></div>
+  </div>
+
+  <h2 class="section-title">How it works</h2>
+  <div class="steps">
+    <div class="step"><i>1</i><h3>Create an account</h3><p class="muted">Register free with your email in a minute.</p></div>
+    <div class="step"><i>2</i><h3>Post or find a book</h3><p class="muted">List your old book, or search by title and course.</p></div>
+    <div class="step"><i>3</i><h3>Meet and exchange</h3><p class="muted">Contact the owner and agree on a time and place.</p></div>
+  </div>
+
+  <h2 class="section-title">Latest books</h2>
+  <div class="grid" id="latest"></div>
+  <p><button class="btn" data-go="browse">See all books</button></p>
+</section>
+
+<!-- BROWSE -->
+<section data-view="browse" class="page" hidden>
+  <h2>Browse books</h2>
+  <div class="bar">
+    <input id="search" placeholder="Search title or course" aria-label="Search title or course">
+    <select id="filter" aria-label="Type"><option value="">All</option><option>Sell</option><option>Swap</option><option>Donate</option></select>
+  </div>
+  <div class="grid" id="browseList"></div>
+</section>
+
+<!-- MY BOOKS -->
+<section data-view="mine" class="page" hidden>
+  <h2>My books</h2>
+  <p class="muted">Books you posted. Mark them as taken or delete them.</p>
+  <div class="grid" id="mineList"></div>
+</section>
+
+<!-- POST -->
+<section data-view="post" class="page" hidden>
+  <h2>Post a book</h2>
+  <div id="postGate" class="panel" hidden>
+    <p>Please log in or register first to post a book.</p>
+    <button class="btn primary" data-go="auth">Log in or register</button>
+  </div>
+  <form id="postForm" class="panel" hidden>
+    <label>Book title<input name="title" required maxlength="120"></label>
+    <label>Course<input name="course" required maxlength="80" placeholder="e.g. Software Engineering"></label>
+    <label>Condition<select name="cond"><option>Like new</option><option>Good</option><option>Used</option></select></label>
+    <label>Type<select name="type"><option>Sell</option><option>Swap</option><option>Donate</option></select></label>
+    <label>Price in taka (only if selling)<input name="price" type="number" min="0" max="100000"></label>
+    <label>Your contact (phone or email)<input name="contact" required maxlength="80"></label>
+    <p class="muted">Only logged-in students can see your contact.</p>
+    <button class="btn primary big">Publish book</button>
+    <div id="postMsg" class="msg" hidden></div>
+  </form>
+</section>
+
+<!-- AUTH -->
+<section data-view="auth" class="page" hidden>
+  <div class="panel">
+    <div class="tabs">
+      <button class="btn primary" id="tabLogin" type="button">Log in</button>
+      <button class="btn" id="tabReg" type="button">Register</button>
+    </div>
+    <form id="loginForm">
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>Password<input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
+      <button class="btn primary big">Log in</button>
+    </form>
+    <form id="regForm" hidden>
+      <label>Your name<input name="name" required maxlength="60" autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>Password (at least 6 characters)<input name="password" type="password" required minlength="6" autocomplete="new-password"></label>
+      <button class="btn primary big">Create account</button>
+    </form>
+    <div id="authMsg" class="msg" hidden></div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">Book Exchange, a software engineering course project. Meet in public places when exchanging books.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+// Paste your two Supabase values between the quotes
+const SUPABASE_URL = "PASTE_PROJECT_URL_HERE";
+const SUPABASE_KEY = "PASTE_PUBLISHABLE_KEY_HERE";
+
+const $ = id => document.getElementById(id);
+let db, user = null, books = [], view = "home";
+
+function el(tag, text, cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+function note(box, text){box.textContent=text;box.hidden=!text}
+
+/* ---------- pages ---------- */
+function go(name){
+  if(name==="mine"&&!user)name="auth";
+  view=name;
+  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==name);
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===name));
+  if(name==="post"){$("postGate").hidden=!!user;$("postForm").hidden=!user}
+  window.scrollTo(0,0);
+  render();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+
+function refreshBar(){
+  $("btnLogin").hidden=!!user;$("btnOut").hidden=!user;$("navMine").hidden=!user;$("hello").hidden=!user;
+  if(user)$("hello").textContent="Hi, "+((user.user_metadata&&user.user_metadata.name)||user.email);
+}
+
+/* ---------- data ---------- */
+async function load(){
+  const cols="id,user_id,owner_name,title,course,cond,type,price,taken,created_at"+(user?",contact":"");
+  const {data,error}=await db.from("books").select(cols).order("created_at",{ascending:false});
+  if(error){books=[];return showError("Could not load books: "+error.message)}
+  books=data;render();
+}
+function showError(t){document.querySelectorAll(".grid").forEach(g=>g.replaceChildren(el("p",t,"muted")))}
+
+/* ---------- drawing books ---------- */
+function card(b){
+  const d=el("div",null,"book");
+  d.style.setProperty("--c","var(--"+b.type.toLowerCase()+")");
+  const price=b.type==="Sell"?" · ৳"+(b.price||0):"";
+  d.append(el("h3",b.title),el("p",b.course+" · "+b.cond,"muted"),
+    el("p",(b.taken?"Taken · ":"")+b.type+price,"tag"),
+    el("p","Posted by "+(b.owner_name||"a student"),"muted"));
+  const row=el("div",null,"row");
+  if(user){
+    const c=el("button","Show contact","btn small");
+    c.onclick=()=>{c.textContent=b.contact||"No contact"};
+    row.append(c);
+  }else{
+    const c=el("button","Log in to see contact","btn small");
+    c.dataset.go="auth";row.append(c);
+  }
+  if(user&&b.user_id===user.id){
+    const t=el("button",b.taken?"Mark as available":"Mark as taken","btn small");
+    t.onclick=async()=>{const {error}=await db.from("books").update({taken:!b.taken}).eq("id",b.id);if(error)alert(error.message);else load()};
+    const x=el("button","Delete","btn small danger");
+    x.onclick=async()=>{if(!confirm("Delete this book?"))return;const {error}=await db.from("books").delete().eq("id",b.id);if(error)alert(error.message);else load()};
+    row.append(t,x);
+  }
+  d.append(row);
+  return d;
+}
+function fill(box,list,empty){box.replaceChildren(...(list.length?list.map(card):[el("p",empty,"muted")]))}
+
+function render(){
+  if(view==="home"){
+    $("sTotal").textContent=books.length;
+    $("sFree").textContent=books.filter(b=>!b.taken).length;
+    $("sDonate").textContent=books.filter(b=>b.type==="Donate"&&!b.taken).length;
+    fill($("latest"),books.slice(0,4),"No books yet. Be the first to post one!");
+  }
+  if(view==="browse"){
+    const q=$("search").value.toLowerCase(),t=$("filter").value;
+    fill($("browseList"),books.filter(b=>(b.title+" "+b.course).toLowerCase().includes(q)&&(!t||b.type===t)),"No books found. Try another word.");
+  }
+  if(view==="mine"&&user)fill($("mineList"),books.filter(b=>b.user_id===user.id),"You have not posted any book yet.");
+}
+$("search").oninput=$("filter").onchange=render;
+
+/* ---------- login and register ---------- */
+function authTab(reg){
+  $("loginForm").hidden=reg;$("regForm").hidden=!reg;
+  $("tabLogin").classList.toggle("primary",!reg);$("tabReg").classList.toggle("primary",reg);
+  note($("authMsg"),"");
+}
+$("tabLogin").onclick=()=>authTab(false);
+$("tabReg").onclick=()=>authTab(true);
+
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  const {error}=await db.auth.signInWithPassword({email:f.email,password:f.password});
+  if(error)return note($("authMsg"),"Could not log in: "+error.message);
+  e.target.reset();note($("authMsg"),"");go("browse");
+};
+$("regForm").onsubmit=async e=>{
+  e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+  const {data,error}=await db.auth.signUp({email:f.email,password:f.password,options:{data:{name:f.name}}});
+  if(error)return note($("authMsg"),"Could not register: "+error.message);
+  e.target.reset();
+  if(data.session){go("browse")}
+  else note($("authMsg"),"Account created. Check your email and click the confirmation link, then log in.");
+};
+$("btnOut").onclick=async()=>{await db.auth.signOut();go("home")};
+
+/* ---------- post a book ---------- */
+$("postForm").onsubmit=async e=>{
+  e.preventDefault();if(!user)return;
+  const f=Object.fromEntries(new FormData(e.target));
+  f.price=f.type==="Sell"&&f.price!==""?Number(f.price):null;
+  f.owner_name=(user.user_metadata&&user.user_metadata.name)||user.email;
+  const {error}=await db.from("books").insert(f);
+  if(error)return note($("postMsg"),"Could not publish: "+error.message);
+  e.target.reset();note($("postMsg"),"");
+  await load();go("mine");
+};
+
+/* ---------- start ---------- */
+if(SUPABASE_URL.startsWith("https://")&&window.supabase){
+  db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  db.auth.onAuthStateChange((evt,session)=>{
+    user=session?session.user:null;refreshBar();
+    if(view==="mine"&&!user)go("home");
+    setTimeout(load,0);
+  });
+  go("home");
+}else{
+  go("home");showError("Database not connected. Add your Supabase URL and key in index.html.");
+}
+</script>
+</body>
+</html>
